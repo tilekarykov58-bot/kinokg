@@ -3,21 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kinogo V2</title>
+  <title>Kinogo V5</title>
   <style>
     body {
       font-family: Arial, sans-serif;
       margin: 0;
-      background: #111;
+      background: #0b0b0b;
       color: #fff;
     }
 
     header {
-      padding: 15px;
+      padding: 12px;
       background: #1c1c1c;
       display: flex;
       gap: 10px;
       align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      flex-wrap: wrap;
     }
 
     input {
@@ -25,10 +29,11 @@
       padding: 10px;
       border-radius: 8px;
       border: none;
+      outline: none;
     }
 
     button {
-      padding: 10px 15px;
+      padding: 10px 12px;
       border: none;
       border-radius: 8px;
       background: #ff3d3d;
@@ -36,29 +41,106 @@
       cursor: pointer;
     }
 
+    .tabs {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .tab {
+      background: #333;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .tab.active {
+      background: #ff3d3d;
+    }
+
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
       gap: 10px;
       padding: 10px;
     }
 
     .card {
-      background: #222;
+      background: #1f1f1f;
       border-radius: 10px;
       overflow: hidden;
-      text-align: center;
+      cursor: pointer;
+      position: relative;
     }
 
     .card img {
       width: 100%;
-      height: 225px;
+      height: 210px;
       object-fit: cover;
+      background: #333;
     }
 
     .card p {
       margin: 5px;
-      font-size: 14px;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .fav {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: rgba(0,0,0,0.7);
+      padding: 4px 6px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* MODAL */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.9);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 15px;
+    }
+
+    .modal-content {
+      background: #111;
+      padding: 15px;
+      border-radius: 10px;
+      max-width: 500px;
+      width: 100%;
+      position: relative;
+    }
+
+    .modal img {
+      width: 100%;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .close {
+      position: absolute;
+      right: 10px;
+      top: 5px;
+      cursor: pointer;
+      color: red;
+      font-size: 22px;
+    }
+
+    #noVideo {
+      color: #aaa;
+      margin-top: 10px;
+      display: none;
     }
   </style>
 </head>
@@ -67,46 +149,155 @@
 <header>
   <input id="search" placeholder="Поиск фильмов..." />
   <button onclick="searchMovies()">Поиск</button>
+
+  <div class="tabs">
+    <div class="tab active" onclick="setTab('home')">Главная</div>
+    <div class="tab" onclick="setTab('fav')">Избранное ❤️</div>
+  </div>
 </header>
 
 <div class="grid" id="movies"></div>
 
+<div class="modal" id="modal" onclick="outsideClick(event)">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal()">✖</span>
+    <h2 id="title"></h2>
+    <img id="poster" />
+    <p id="desc"></p>
+    <iframe id="trailer" width="100%" height="250" frameborder="0" allowfullscreen></iframe>
+    <p id="noVideo">Трейлер недоступен</p>
+  </div>
+</div>
+
 <script>
 const API_KEY = "5ad09231de85b23352b75eb7f3f9e708";
-
 const IMG = "https://image.tmdb.org/t/p/w500";
 
+let currentTab = 'home';
+let favorites = JSON.parse(localStorage.getItem('fav')) || [];
+
 async function loadPopular() {
-  const res = await fetch(
-    `https://api.themoviedb.org/3/movie/popular?api_key=${API_KEY}&language=ru-RU`
-  );
+  const res = await fetch(`https://api.themoviedb.org/3/movie/popular?api_key=${API_KEY}&language=ru-RU`);
   const data = await res.json();
   showMovies(data.results);
 }
 
 async function searchMovies() {
-  const query = document.getElementById("search").value;
-  if (!query) return loadPopular();
+  const q = document.getElementById("search").value;
+  const url = q
+    ? `https://api.themoviedb.org/3/search/movie?api_key=${API_KEY}&query=${q}&language=ru-RU`
+    : `https://api.themoviedb.org/3/movie/popular?api_key=${API_KEY}&language=ru-RU`;
 
-  const res = await fetch(
-    `https://api.themoviedb.org/3/search/movie?api_key=${API_KEY}&query=${query}&language=ru-RU`
-  );
+  const res = await fetch(url);
   const data = await res.json();
   showMovies(data.results);
 }
 
 function showMovies(movies) {
-  const container = document.getElementById("movies");
-  container.innerHTML = "";
+  const box = document.getElementById("movies");
+  box.innerHTML = "";
 
-  movies.forEach(movie => {
-    container.innerHTML += `
+  movies.forEach(m => {
+    const isFav = favorites.find(f => f.id === m.id);
+
+    box.innerHTML += `
       <div class="card">
-        <img src="${movie.poster_path ? IMG + movie.poster_path : ''}" />
-        <p>${movie.title}</p>
+        <div class="fav" onclick="toggleFav(event, ${m.id}, '${m.title.replace(/'/g," ")}')">
+          ${isFav ? '❤️' : '🤍'}
+        </div>
+        <img onclick="openMovie(${m.id})" src="${m.poster_path ? IMG + m.poster_path : ''}" />
+        <p>${m.title}</p>
       </div>
     `;
   });
+}
+
+function toggleFav(e, id, title) {
+  e.stopPropagation();
+
+  const index = favorites.findIndex(f => f.id === id);
+  if (index > -1) {
+    favorites.splice(index, 1);
+  } else {
+    favorites.push({ id, title });
+  }
+
+  localStorage.setItem('fav', JSON.stringify(favorites));
+  refreshTab();
+}
+
+function setTab(tab) {
+  currentTab = tab;
+
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+
+  refreshTab();
+}
+
+function refreshTab() {
+  if (currentTab === 'fav') {
+    showFavs();
+  } else {
+    loadPopular();
+  }
+}
+
+function showFavs() {
+  const box = document.getElementById("movies");
+  box.innerHTML = "";
+
+  if (favorites.length === 0) {
+    box.innerHTML = "<p style='padding:10px'>Нет избранных</p>";
+    return;
+  }
+
+  favorites.forEach(f => {
+    box.innerHTML += `
+      <div class="card">
+        <div class="fav">❤️</div>
+        <p>${f.title}</p>
+      </div>
+    `;
+  });
+}
+
+async function openMovie(id) {
+  const res = await fetch(`https://api.themoviedb.org/3/movie/${id}?api_key=${API_KEY}&language=ru-RU`);
+  const data = await res.json();
+
+  const videoRes = await fetch(`https://api.themoviedb.org/3/movie/${id}/videos?api_key=${API_KEY}`);
+  const videoData = await videoRes.json();
+
+  let trailer = videoData.results.find(v => v.type === "Trailer" || v.type === "Teaser");
+
+  document.getElementById("title").innerText = data.title;
+  document.getElementById("poster").src = data.poster_path ? IMG + data.poster_path : "";
+  document.getElementById("desc").innerText = data.overview || "Нет описания";
+
+  const trailerFrame = document.getElementById("trailer");
+  const noVideo = document.getElementById("noVideo");
+
+  if (trailer) {
+    trailerFrame.src = `https://www.youtube.com/embed/${trailer.key}`;
+    trailerFrame.style.display = "block";
+    noVideo.style.display = "none";
+  } else {
+    trailerFrame.src = "";
+    trailerFrame.style.display = "none";
+    noVideo.style.display = "block";
+  }
+
+  document.getElementById("modal").style.display = "flex";
+}
+
+function closeModal() {
+  document.getElementById("modal").style.display = "none";
+  document.getElementById("trailer").src = "";
+}
+
+function outsideClick(e) {
+  if (e.target.id === "modal") closeModal();
 }
 
 loadPopular();
