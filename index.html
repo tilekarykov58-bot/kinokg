@@ -105,97 +105,185 @@ function setLang(lang) {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KINOKG - Кино и Мультфильмы</title>
+  <title>KINOKG - База фильмов</title>
   <style>
     body {
       margin: 0;
       font-family: Arial, sans-serif;
-      background: #0f0f0f;
+      background: #0b0b0b;
       color: #fff;
     }
+
     header {
-      background: #1c1c1c;
+      background: #111;
       padding: 15px;
       text-align: center;
       font-size: 22px;
       font-weight: bold;
+      position: sticky;
+      top: 0;
+      z-index: 10;
     }
-    .lang {
-      text-align: center;
-      margin: 10px;
+
+    .categories {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px;
     }
-    button {
-      padding: 8px 12px;
-      margin: 5px;
+
+    .categories button {
+      background: #222;
+      color: #fff;
       border: none;
-      border-radius: 6px;
+      padding: 8px 12px;
+      border-radius: 20px;
       cursor: pointer;
     }
+
+    .search {
+      text-align: center;
+      padding: 10px;
+    }
+
+    .search input {
+      width: 90%;
+      max-width: 400px;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+    }
+
     .container {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
       padding: 15px;
     }
+
     .card {
-      background: #222;
-      padding: 10px;
-      border-radius: 10px;
-      text-align: center;
+      background: #1c1c1c;
+      border-radius: 12px;
+      overflow: hidden;
+      transition: 0.3s;
+      position: relative;
     }
+
+    .card:hover {
+      transform: scale(1.05);
+    }
+
     .card img {
       width: 100%;
-      border-radius: 10px;
+      display: block;
     }
+
+    .title {
+      padding: 8px;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .watch-btn {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: red;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
     footer {
       text-align: center;
-      padding: 10px;
-      background: #1c1c1c;
-      margin-top: 20px;
+      padding: 15px;
+      background: #111;
       font-size: 12px;
+      color: #aaa;
     }
   </style>
 </head>
 <body>
 
-<header id="title">KINOKG - Кино жана мультфильмдер</header>
+<header>KINOKG 🎬 База фильмов</header>
 
-<div class="lang">
-  <button onclick="setLang('ru')">Русский</button>
-  <button onclick="setLang('kg')">Кыргызча</button>
+<div class="categories">
+  <button onclick="filterCategory('all')">Все</button>
+  <button onclick="filterCategory('film')">Фильмы</button>
+  <button onclick="filterCategory('cartoon')">Мультфильмы</button>
 </div>
 
-<div class="container">
-  <div class="card">
-    <img src="https://via.placeholder.com/300x180" />
-    <h3 id="m1">Фильм 1</h3>
-  </div>
-  <div class="card">
-    <img src="https://via.placeholder.com/300x180" />
-    <h3 id="m2">Фильм 2</h3>
-  </div>
-  <div class="card">
-    <img src="https://via.placeholder.com/300x180" />
-    <h3 id="m3">Мультфильм 1</h3>
-  </div>
+<div class="search">
+  <input type="text" id="searchInput" placeholder="Поиск фильмов..." onkeyup="searchMovies()" />
 </div>
 
-<footer id="footer">© 2026 KINOKG</footer>
+<div class="container" id="movieContainer">
+
+  <div class="card film">
+    <img src="https://image.tmdb.org/t/p/w500/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg" />
+    <div class="title">Avatar: The Way of Water</div>
+    <button class="watch-btn">Смотреть</button>
+  </div>
+
+  <div class="card film">
+    <img src="https://image.tmdb.org/t/p/w500/5YZbUmjbMa3ClvSW1Wj3D6XGolb.jpg" />
+    <div class="title">Spider-Man: No Way Home</div>
+    <button class="watch-btn">Смотреть</button>
+  </div>
+
+  <div class="card film">
+    <img src="https://image.tmdb.org/t/p/w500/1g0dhYtq4irTY1GPXvft6k4YLjm.jpg" />
+    <div class="title">Doctor Strange 2</div>
+    <button class="watch-btn">Смотреть</button>
+  </div>
+
+  <div class="card film">
+    <img src="https://image.tmdb.org/t/p/w500/6DrHO1jr3qVrViUO6s6kFiAGM7.jpg" />
+    <div class="title">Black Panther: Wakanda Forever</div>
+    <button class="watch-btn">Смотреть</button>
+  </div>
+
+  <div class="card cartoon">
+    <img src="https://image.tmdb.org/t/p/w500/Ab8mkHmkYADjU7wQiOkia9BzGvS.jpg" />
+    <div class="title">Frozen 2</div>
+    <button class="watch-btn">Смотреть</button>
+  </div>
+
+  <div class="card cartoon">
+    <img src="https://image.tmdb.org/t/p/w500/7WsyChQLEftFiDOVTGkv3hFpyyt.jpg" />
+    <div class="title">Minions: The Rise of Gru</div>
+    <button class="watch-btn">Смотреть</button>
+  </div>
+
+</div>
+
+<footer>© 2026 KINOKG - База фильмов</footer>
 
 <script>
-function setLang(lang) {
-  if (lang === 'kg') {
-    document.getElementById('title').innerText = 'KINOKG - Кино жана мультфильмдер';
-    document.getElementById('m1').innerText = 'Фильм 1';
-    document.getElementById('m2').innerText = 'Фильм 2';
-    document.getElementById('m3').innerText = 'Мультфильм 1';
-    document.getElementById('footer').innerText = '© 2026 KINOKG';
-  } else {
-    document.getElementById('title').innerText = 'KINOKG - Кино и мультфильмы';
-    document.getElementById('m1').innerText = 'Фильм 1';
-    document.getElementById('m2').innerText = 'Фильм 2';
-    document.getElementById('m3').innerText = 'Мультфильм 1';
-    document.getElementById('footer').innerText = '© 2026 KINOKG';
+function searchMovies() {
+  let input = document.getElementById('searchInput').value.toLowerCase();
+  let cards = document.getElementsByClassName('card');
+
+  for (let i = 0; i < cards.length; i++) {
+    let title = cards[i].getElementsByClassName('title')[0].innerText.toLowerCase();
+    cards[i].style.display = title.includes(input) ? "block" : "none";
+  }
+}
+
+function filterCategory(cat) {
+  let cards = document.getElementsByClassName('card');
+
+  for (let i = 0; i < cards.length; i++) {
+    if (cat === 'all') {
+      cards[i].style.display = "block";
+    } else {
+      cards[i].style.display = cards[i].classList.contains(cat) ? "block" : "none";
+    }
   }
 }
 </script>
