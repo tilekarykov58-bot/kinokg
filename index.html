@@ -89,7 +89,25 @@ function openMovie(title,poster,desc){
 function hide(){ document.getElementById('modal').style.display='none'; }
 function closeModal(e){ if(e.target.id==='modal') hide(); }
 
+// добавим один свой фильм вручную
+function addCustomMovie(){
+  const custom = {
+    title: "Мой фильм 🎬",
+    poster_path: null,
+    overview: "Это тестовый фильм добавленный вручную"
+  };
+
+  const el = document.getElementById('movies');
+  el.innerHTML = `
+    <div class="card" onclick="openMovie('${custom.title}','', '${custom.overview}')">
+      <img src="https://via.placeholder.com/300x450?text=NEW" />
+      <p>${custom.title}</p>
+    </div>
+  ` + el.innerHTML;
+}
+
 loadPopular();
+setTimeout(addCustomMovie, 1000);
 </script>
 
 </body>
