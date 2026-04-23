@@ -3,193 +3,204 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KINOKG - База фильмов</title>
+  <title>KINOKG V2 - Smart Cinema</title>
   <style>
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #0b0b0b;
-      color: #fff;
+    body{
+      margin:0;
+      font-family:Arial;
+      background:#0b0b0b;
+      color:#fff;
     }
 
-    header {
-      background: #111;
-      padding: 15px;
-      text-align: center;
-      font-size: 22px;
-      font-weight: bold;
-      position: sticky;
-      top: 0;
-      z-index: 10;
+    header{
+      padding:15px;
+      text-align:center;
+      font-size:22px;
+      font-weight:bold;
+      background:#111;
+      position:sticky;
+      top:0;
+      z-index:10;
     }
 
-    .categories {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 10px;
+    .bar{
+      display:flex;
+      justify-content:center;
+      gap:8px;
+      flex-wrap:wrap;
+      padding:10px;
     }
 
-    .categories button {
-      background: #222;
-      color: #fff;
-      border: none;
-      padding: 8px 12px;
-      border-radius: 20px;
-      cursor: pointer;
+    .bar button{
+      background:#222;
+      color:#fff;
+      border:none;
+      padding:8px 12px;
+      border-radius:20px;
+      cursor:pointer;
     }
 
-    .search {
-      text-align: center;
-      padding: 10px;
+    .search{
+      text-align:center;
+      padding:10px;
     }
 
-    .search input {
-      width: 90%;
-      max-width: 400px;
-      padding: 10px;
-      border-radius: 8px;
-      border: none;
-      outline: none;
+    .search input{
+      width:90%;
+      max-width:400px;
+      padding:10px;
+      border:none;
+      border-radius:8px;
+      outline:none;
     }
 
-    .container {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 12px;
-      padding: 15px;
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+      gap:12px;
+      padding:15px;
     }
 
-    .card {
-      background: #1c1c1c;
-      border-radius: 12px;
-      overflow: hidden;
-      transition: 0.3s;
-      position: relative;
+    .card{
+      background:#1c1c1c;
+      border-radius:12px;
+      overflow:hidden;
+      cursor:pointer;
+      transition:.3s;
+      position:relative;
     }
 
-    .card:hover {
-      transform: scale(1.05);
+    .card:hover{transform:scale(1.05)}
+
+    .card img{width:100%;}
+
+    .title{
+      padding:8px;
+      text-align:center;
+      font-size:14px;
     }
 
-    .card img {
-      width: 100%;
-      display: block;
+    .fav{
+      position:absolute;
+      top:6px;
+      right:6px;
+      background:red;
+      border:none;
+      color:#fff;
+      border-radius:6px;
+      padding:4px 6px;
+      font-size:12px;
     }
 
-    .title {
-      padding: 8px;
-      font-size: 14px;
-      text-align: center;
+    .modal{
+      display:none;
+      position:fixed;
+      top:0;
+      left:0;
+      width:100%;
+      height:100%;
+      background:rgba(0,0,0,0.95);
+      justify-content:center;
+      align-items:center;
+      flex-direction:column;
     }
 
-    .watch-btn {
-      position: absolute;
-      bottom: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: red;
-      border: none;
-      padding: 6px 10px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 12px;
+    iframe{
+      width:95%;
+      height:250px;
+      border:none;
     }
 
-    footer {
-      text-align: center;
-      padding: 15px;
-      background: #111;
-      font-size: 12px;
-      color: #aaa;
+    .close{
+      margin-top:10px;
+      background:red;
+      border:none;
+      padding:8px 12px;
+      color:#fff;
+      border-radius:6px;
     }
   </style>
 </head>
 <body>
 
-<header>KINOKG 🎬 База фильмов</header>
+<header>KINOKG V2 🎬 Smart Cinema</header>
 
-<div class="categories">
-  <button onclick="filterCategory('all')">Все</button>
-  <button onclick="filterCategory('film')">Фильмы</button>
-  <button onclick="filterCategory('cartoon')">Мультфильмы</button>
+<div class="bar">
+  <button onclick="loadLocal()">Локальные</button>
+  <button onclick="loadTMDB()">Онлайн база</button>
+  <button onclick="showFav()">Избранное ❤️</button>
 </div>
 
 <div class="search">
-  <input type="text" id="searchInput" placeholder="Поиск фильмов..." onkeyup="searchMovies()" />
+  <input id="search" placeholder="Поиск..." oninput="search()" />
 </div>
 
-<div class="container" id="movieContainer">
+<div class="grid" id="grid"></div>
 
-  <div class="card film">
-    <img src="https://image.tmdb.org/t/p/w500/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg" />
-    <div class="title">Avatar: The Way of Water</div>
-    <button class="watch-btn">Смотреть</button>
-  </div>
-
-  <div class="card film">
-    <img src="https://image.tmdb.org/t/p/w500/5YZbUmjbMa3ClvSW1Wj3D6XGolb.jpg" />
-    <div class="title">Spider-Man: No Way Home</div>
-    <button class="watch-btn">Смотреть</button>
-  </div>
-
-  <div class="card film">
-    <img src="https://image.tmdb.org/t/p/w500/1g0dhYtq4irTY1GPXvft6k4YLjm.jpg" />
-    <div class="title">Doctor Strange 2</div>
-    <button class="watch-btn">Смотреть</button>
-  </div>
-
-  <div class="card film">
-    <img src="https://image.tmdb.org/t/p/w500/6DrHO1jr3qVrViUO6s6kFiAGM7.jpg" />
-    <div class="title">Black Panther: Wakanda Forever</div>
-    <button class="watch-btn">Смотреть</button>
-  </div>
-
-  <div class="card cartoon">
-    <img src="https://image.tmdb.org/t/p/w500/Ab8mkHmkYADjU7wQiOkia9BzGvS.jpg" />
-    <div class="title">Frozen 2</div>
-    <button class="watch-btn">Смотреть</button>
-  </div>
-
-  <div class="card cartoon">
-    <img src="https://image.tmdb.org/t/p/w500/7WsyChQLEftFiDOVTGkv3hFpyyt.jpg" />
-    <div class="title">Minions: The Rise of Gru</div>
-    <button class="watch-btn">Смотреть</button>
-  </div>
-
+<div class="modal" id="modal">
+  <h2 id="t"></h2>
+  <iframe id="frame"></iframe>
+  <button class="close" onclick="closeM()">Закрыть</button>
 </div>
-
-<footer>© 2026 KINOKG - База фильмов</footer>
 
 <script>
-function searchMovies() {
-  let input = document.getElementById('searchInput').value.toLowerCase();
-  let cards = document.getElementsByClassName('card');
+let data=[];
+let fav=JSON.parse(localStorage.getItem('fav')||'[]');
 
-  for (let i = 0; i < cards.length; i++) {
-    let title = cards[i].getElementsByClassName('title')[0].innerText.toLowerCase();
-    cards[i].style.display = title.includes(input) ? "block" : "none";
-  }
+const localMovies=[
+  {title:"Плохие парни 4",img:"https://image.tmdb.org/t/p/w500/8jQ0Gz9g0m6WQ9VYyZ5pQxX.jpg",video:"https://www.youtube.com/embed/dQw4w9WgXcQ"},
+  {title:"Avatar 2",img:"https://image.tmdb.org/t/p/w500/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg",video:"https://www.youtube.com/embed/dQw4w9WgXcQ"},
+  {title:"Frozen 2",img:"https://image.tmdb.org/t/p/w500/Ab8mkHmkYADjU7wQiOkia9BzGvS.jpg",video:"https://www.youtube.com/embed/dQw4w9WgXcQ"}
+];
+
+function render(arr){
+  data=arr;
+  let g=document.getElementById('grid');
+  g.innerHTML='';
+  arr.forEach((m,i)=>{
+    g.innerHTML+=`
+    <div class="card" onclick="openM(${i})">
+      <img src="${m.img}" />
+      <div class="title">${m.title}</div>
+      <button class='fav' onclick='addFav(event,${i})'>❤</button>
+    </div>`;
+  });
 }
 
-function filterCategory(cat) {
-  let cards = document.getElementsByClassName('card');
-
-  for (let i = 0; i < cards.length; i++) {
-    if (cat === 'all') {
-      cards[i].style.display = "block";
-    } else {
-      cards[i].style.display = cards[i].classList.contains(cat) ? "block" : "none";
-    }
-  }
+function openM(i){
+  document.getElementById('modal').style.display='flex';
+  document.getElementById('t').innerText=data[i].title;
+  document.getElementById('frame').src=data[i].video;
 }
+
+function closeM(){
+  document.getElementById('modal').style.display='none';
+  document.getElementById('frame').src='';
+}
+
+function addFav(e,i){
+  e.stopPropagation();
+  fav.push(data[i]);
+  localStorage.setItem('fav',JSON.stringify(fav));
+}
+
+function showFav(){render(fav)}
+
+function loadLocal(){render(localMovies)}
+
+function search(){
+  let v=document.getElementById('search').value.toLowerCase();
+  render(data.filter(m=>m.title.toLowerCase().includes(v)));
+}
+
+async function loadTMDB(){
+  // DEMO MODE (без ключа)
+  alert('Добавь TMDB API ключ для реальных фильмов');
+  render(localMovies);
+}
+
+loadLocal();
 </script>
 
 </body>
 </html>
-<div class="card film">
-  <img src="https://image.tmdb.org/t/p/w500/8jQ0Gz9g0m6WQ9VYyZ5pQxX.jpg" />
-  <div class="title">Плохие парни 4</div>
-  <button class="watch-btn">Смотреть</button>
-</div>
